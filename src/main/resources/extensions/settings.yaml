@@ -1,0 +1,116 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: custom-error-page-settings
+spec:
+  forms:
+    - group: basic
+      label: 基本設定
+      formSchema:
+        - $formkit: checkbox
+          name: enabled
+          label: 啟用自訂錯誤頁面
+          value: true
+          help: 啟用後，本插件的錯誤頁面會優先於部落格主題預設的錯誤頁面（例如主題的 error/404.html）。
+        - $formkit: select
+          name: fallbackMode
+          label: 未設定規則的錯誤碼
+          value: builtin
+          options:
+            - label: 使用插件內建的錯誤頁面
+              value: builtin
+            - label: 交給主題預設的錯誤頁面處理
+              value: theme
+          help: 當某個錯誤碼沒有符合的自訂規則時要如何處理。
+        - $formkit: color
+          name: primaryColor
+          label: 內建頁面主色
+          value: "#4f46e5"
+        - $formkit: checkbox
+          name: showHomeButton
+          label: 內建頁面顯示「返回首頁」按鈕
+          value: true
+        - $formkit: checkbox
+          name: showDetails
+          label: 顯示錯誤詳細資訊
+          value: false
+          help: 在頁面上顯示例外訊息，方便除錯。正式環境建議關閉。
+        - $formkit: textarea
+          name: excludePaths
+          label: 排除路徑
+          rows: 6
+          value: |-
+            /apis/
+            /api/
+            /actuator/
+            /console
+            /uc
+            /login
+            /logout
+            /signup
+            /password-reset
+          help: 以這些前綴開頭的路徑不會套用自訂錯誤頁面，每行一個。
+    - group: pages
+      label: 錯誤頁面
+      formSchema:
+        - $formkit: repeater
+          name: rules
+          label: 錯誤頁面規則
+          help: "錯誤碼可填寫精確代碼（如 404）、範圍（4xx、5xx）或 default。比對順序：精確代碼 > 範圍 > default。"
+          value:
+            - code: "404"
+              enabled: true
+              mode: builtin
+              title: "404 - 找不到頁面"
+              heading: "找不到這個頁面"
+              message: "您要找的頁面可能已被移除、更名，或暫時無法使用。"
+              html: ""
+            - code: "403"
+              enabled: true
+              mode: builtin
+              title: "403 - 禁止存取"
+              heading: "您沒有權限存取此頁面"
+              message: "如果您認為這是個錯誤，請聯絡網站管理員。"
+              html: ""
+            - code: "500"
+              enabled: true
+              mode: builtin
+              title: "500 - 伺服器錯誤"
+              heading: "伺服器發生錯誤"
+              message: "我們正在處理這個問題，請稍後再試。"
+              html: ""
+          children:
+            - $formkit: text
+              name: code
+              label: 錯誤碼
+              validation: required
+              help: 例如 404、403、500、4xx、5xx、default
+            - $formkit: checkbox
+              name: enabled
+              label: 啟用
+              value: true
+            - $formkit: select
+              name: mode
+              label: 頁面模式
+              value: builtin
+              options:
+                - label: 內建樣式（填寫標題與訊息即可）
+                  value: builtin
+                - label: 完全自訂 HTML
+                  value: html
+            - $formkit: text
+              name: title
+              label: 網頁標題（<title>）
+            - $formkit: text
+              name: heading
+              label: 主標題
+            - $formkit: textarea
+              name: message
+              label: 說明訊息
+              rows: 3
+            - $formkit: code
+              name: html
+              label: 自訂 HTML
+              language: html
+              height: 300px
+              help: "僅在「完全自訂 HTML」模式使用。可用變數：{{status}} {{reason}} {{title}} {{heading}} {{message}} {{path}} {{siteTitle}} {{homeUrl}} {{primaryColor}} {{details}} {{timestamp}} {{requestId}}"

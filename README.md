@@ -1,0 +1,93 @@
+<p align="center">
+  <img src="src/main/resources/logo.png" width="96" alt="logo">
+</p>
+
+<h1 align="center">Halo 自訂錯誤頁面插件</h1>
+
+<p align="center">
+  為 <a href="https://www.halo.run">Halo</a> 部落格自訂 404、403、500 等各種錯誤頁面，<b>優先度高於主題預設的錯誤頁面</b>。
+</p>
+
+## 功能
+
+- 自訂任意 HTTP 錯誤碼的頁面：`404`、`403`、`500`、`503`……
+- 支援範圍規則 `4xx`、`5xx` 與 `default`，比對順序：**精確代碼 > 範圍 > default**
+- 兩種模式：
+  - **內建樣式**：只要填標題、訊息，即有響應式、支援深色模式的頁面
+  - **完全自訂 HTML**：自己寫整頁 HTML，可使用變數
+- 優先於主題：插件在 Halo 安全過濾鏈之前攔截錯誤，主題的 `error/404.html` 等模板不會被使用
+- 沒有設定規則的錯誤碼可選擇「使用內建頁面」或「交給主題處理」
+- 只對瀏覽器的 HTML 頁面請求生效，不影響 `/apis/`、後台 `/console`、使用者中心 `/uc` 等（可自訂排除路徑）
+
+## 安裝
+
+1. 到 [Releases](https://github.com/dogbone0714/halo-error-page/releases) 下載最新的 `halo-error-page-x.y.z.jar`
+2. Halo 後台 → 插件 → 安裝 → 上傳 jar
+3. 啟用插件後，在插件的「設定」頁籤調整錯誤頁面
+
+需求：Halo **2.20.0** 以上。
+
+## 設定說明
+
+### 基本設定
+
+| 欄位 | 說明 |
+| --- | --- |
+| 啟用自訂錯誤頁面 | 總開關 |
+| 未設定規則的錯誤碼 | `使用插件內建的錯誤頁面` 或 `交給主題預設的錯誤頁面處理` |
+| 內建頁面主色 | 內建樣式的主題色 |
+| 顯示「返回首頁」按鈕 | 內建樣式是否顯示返回首頁 |
+| 顯示錯誤詳細資訊 | 顯示例外訊息，建議僅除錯時開啟 |
+| 排除路徑 | 以這些前綴開頭的路徑不套用，每行一個 |
+
+### 錯誤頁面規則
+
+每條規則包含：錯誤碼（`404` / `4xx` / `default`…）、是否啟用、模式、網頁標題、主標題、說明訊息、自訂 HTML。
+
+### 自訂 HTML 可用變數
+
+| 變數 | 說明 |
+| --- | --- |
+| `{{status}}` | 狀態碼，例如 `404` |
+| `{{reason}}` | 英文原因，例如 `Not Found` |
+| `{{title}}` | 網頁標題 |
+| `{{heading}}` | 主標題 |
+| `{{message}}` | 說明訊息 |
+| `{{path}}` | 請求路徑 |
+| `{{siteTitle}}` | 網站標題 |
+| `{{homeUrl}}` | 首頁網址 |
+| `{{primaryColor}}` | 設定的主色 |
+| `{{details}}` | 錯誤詳細資訊（需開啟「顯示錯誤詳細資訊」） |
+| `{{timestamp}}` | 發生時間 |
+| `{{requestId}}` | 請求 ID |
+
+所有變數值都已做 HTML 跳脫。
+
+範例：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="UTF-8"><title>{{title}} - {{siteTitle}}</title></head>
+<body style="text-align:center;padding:80px;font-family:sans-serif">
+  <h1 style="font-size:96px;color:{{primaryColor}}">{{status}}</h1>
+  <h2>{{heading}}</h2>
+  <p>{{message}}</p>
+  <a href="{{homeUrl}}">回到 {{siteTitle}}</a>
+</body>
+</html>
+```
+
+## 開發
+
+```bash
+./gradlew build
+```
+
+產出的插件位於 `build/libs/`。也可以使用 `./gradlew haloServer` 啟動含此插件的 Halo 開發環境（需要 Docker）。
+
+推送到 `main` 時，GitHub Actions 會自動建置並以 `gradle.properties` 中的 `version` 建立（或更新）對應的 Release，附上 jar 檔。發布新版本只要修改 `version` 後推送即可。
+
+## 授權
+
+[GPL-3.0](LICENSE)

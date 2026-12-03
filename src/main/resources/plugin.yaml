@@ -1,0 +1,21 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: custom-error-page
+spec:
+  enabled: true
+  requires: ">=2.20.0"
+  author:
+    name: dogbone0714
+    website: https://github.com/dogbone0714
+  logo: logo.png
+  homepage: https://github.com/dogbone0714/halo-error-page
+  repo: https://github.com/dogbone0714/halo-error-page
+  issues: https://github.com/dogbone0714/halo-error-page/issues
+  displayName: "自訂錯誤頁面"
+  description: "自訂 404、403、500 等各種錯誤頁面，優先度高於部落格主題預設的錯誤頁面。"
+  license:
+    - name: "GPL-3.0"
+      url: "https://github.com/dogbone0714/halo-error-page/blob/main/LICENSE"
+  settingName: custom-error-page-settings
+  configMapName: custom-error-page-configmap
