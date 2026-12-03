@@ -17,6 +17,7 @@
   - **完全自訂 HTML**：自己寫整頁 HTML，可使用變數
 - 優先於主題：插件在 Halo 安全過濾鏈之前攔截錯誤，主題的 `error/404.html` 等模板不會被使用
 - 沒有設定規則的錯誤碼可選擇「使用內建頁面」或「交給主題處理」
+- **後台預覽**：在插件詳情頁的「預覽」分頁即時查看任一錯誤碼實際會顯示的頁面，支援桌面／手機寬度切換
 - 只對瀏覽器的 HTML 頁面請求生效，不影響 `/apis/`、後台 `/console`、使用者中心 `/uc` 等（可自訂排除路徑）
 
 ## 安裝
@@ -43,6 +44,22 @@
 ### 錯誤頁面規則
 
 每條規則包含：錯誤碼（`404` / `4xx` / `default`…）、是否啟用、模式、網頁標題、主標題、說明訊息、自訂 HTML。
+
+### 後台預覽
+
+Halo 後台 → 插件 → 自訂錯誤頁面 → **預覽** 分頁：
+
+- 選擇或輸入狀態碼（400–599）、模擬的請求路徑
+- 顯示套用到哪一條規則、內建樣式或自訂 HTML，以及總開關是否關閉
+- 可切換桌面／手機寬度，或「在新分頁開啟」看完整頁面
+- 預覽使用**已儲存**的設定，修改設定後請先儲存再按「重新整理」
+
+預覽 API（需要「插件管理」權限）：
+
+```
+GET /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews          # 規則摘要
+GET /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews/{code}   # 預覽 HTML，可加 ?path=/xxx
+```
 
 ### 自訂 HTML 可用變數
 
@@ -80,11 +97,13 @@
 
 ## 開發
 
+需要 JDK 21、Node.js 20+ 與 pnpm。
+
 ```bash
 ./gradlew build
 ```
 
-產出的插件位於 `build/libs/`。也可以使用 `./gradlew haloServer` 啟動含此插件的 Halo 開發環境（需要 Docker）。
+Gradle 會先在 `ui/` 執行 `pnpm install` 與 `pnpm build`（產出到 `src/main/resources/console/`），再打包插件。產出的插件位於 `build/libs/`。也可以使用 `./gradlew haloServer` 啟動含此插件的 Halo 開發環境（需要 Docker）。
 
 推送到 `main` 時，GitHub Actions 會自動建置並以 `gradle.properties` 中的 `version` 建立（或更新）對應的 Release，附上 jar 檔。發布新版本只要修改 `version` 後推送即可。
 

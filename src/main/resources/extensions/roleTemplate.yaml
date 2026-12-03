@@ -1,0 +1,16 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-custom-error-page-preview
+  labels:
+    halo.run/role-template: "true"
+    halo.run/hidden: "true"
+    # 併入 Halo 內建的「插件管理」權限，擁有插件管理權限的使用者即可預覽
+    rbac.authorization.halo.run/aggregate-to-role-template-manage-plugins: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "自訂錯誤頁面"
+    rbac.authorization.halo.run/display-name: "預覽錯誤頁面"
+rules:
+  - apiGroups: [ "console.api.errorpage.dogbone0714.github.io" ]
+    resources: [ "previews" ]
+    verbs: [ "get", "list" ]

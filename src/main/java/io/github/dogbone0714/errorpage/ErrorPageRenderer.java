@@ -71,6 +71,59 @@ public class ErrorPageRenderer {
             });
     }
 
+    /**
+     * 後台預覽：使用目前已儲存的設定產生錯誤頁面，不受總開關與排除路徑影響。
+     *
+     * @param status 要預覽的狀態碼
+     * @param path   模擬的請求路徑
+     */
+    public Mono<PreviewResult> preview(HttpStatusCode status, String path) {
+        return loadConfig().zipWith(siteTitle()).map(tuple -> {
+            var config = tuple.getT1();
+            var siteTitle = tuple.getT2();
+            var rule = config.findRule(status);
+            String matched;
+            if (rule.isPresent()) {
+                matched = rule.get().code();
+            } else if (config.fallbackToBuiltin()) {
+                matched = PreviewResult.MATCHED_BUILTIN;
+            } else {
+                matched = PreviewResult.MATCHED_THEME;
+            }
+            Throwable sample = config.showDetails()
+                ? new IllegalStateException("這是預覽用的範例錯誤訊息") : null;
+            String html = PreviewResult.MATCHED_THEME.equals(matched)
+                ? themeNotice(status, config)
+                : build(config, rule.orElse(null), status, path, siteTitle, "preview", sample);
+            return new PreviewResult(html, matched, config.enabled(),
+                rule.map(ErrorPageRule::isCustomHtml).orElse(false)
+                    ? ErrorPageRule.MODE_HTML : ErrorPageRule.MODE_BUILTIN);
+        });
+    }
+
+    private static String themeNotice(HttpStatusCode status, ErrorPageConfig config) {
+        return """
+            <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">
+            <style>body{margin:0;display:flex;align-items:center;justify-content:center;
+            height:100vh;font-family:sans-serif;color:#475569;background:#f8fafc;text-align:center}
+            b{color:%s}</style></head><body><div><p style="font-size:48px;margin:0"><b>%d</b></p>
+            <p>此錯誤碼沒有符合的自訂規則，<br>目前設定為「交給主題預設的錯誤頁面處理」。</p>
+            </div></body></html>""".formatted(escapeHtml(config.primaryColor()), status.value());
+    }
+
+    /**
+     * 預覽結果。
+     *
+     * @param html    產生的 HTML
+     * @param matched 符合的規則代碼，或 builtin / theme
+     * @param enabled 插件總開關是否啟用
+     * @param mode    builtin 或 html
+     */
+    public record PreviewResult(String html, String matched, boolean enabled, String mode) {
+        public static final String MATCHED_BUILTIN = "builtin";
+        public static final String MATCHED_THEME = "theme";
+    }
+
     Mono<ErrorPageConfig> loadConfig() {
         return settingFetcher.getValues()
             .map(ErrorPageConfig::from)

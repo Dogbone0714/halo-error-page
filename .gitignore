@@ -6,3 +6,5 @@ out/
 .vscode/
 .DS_Store
 workplace/
+ui/node_modules/
+src/main/resources/console/

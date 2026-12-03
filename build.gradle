@@ -37,3 +37,30 @@ tasks.withType(JavaCompile).configureEach {
 halo {
     version = '2.20'
 }
+
+// ---- 前端（後台預覽分頁）----
+def uiDir = file('ui')
+
+tasks.register('installDepsForUI', Exec) {
+    group = 'build'
+    description = '安裝後台 UI 依賴'
+    workingDir uiDir
+    commandLine 'pnpm', 'install', '--frozen-lockfile'
+    inputs.files('ui/package.json', 'ui/pnpm-lock.yaml')
+    outputs.dir('ui/node_modules')
+}
+
+tasks.register('buildFrontend', Exec) {
+    group = 'build'
+    description = '建置後台 UI 到 src/main/resources/console'
+    dependsOn 'installDepsForUI'
+    workingDir uiDir
+    commandLine 'pnpm', 'build'
+    inputs.dir('ui/src')
+    inputs.files('ui/vite.config.ts', 'ui/package.json', 'src/main/resources/plugin.yaml')
+    outputs.dir('src/main/resources/console')
+}
+
+tasks.named('processResources') {
+    dependsOn 'buildFrontend'
+}
