@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Toast, VButton } from "@halo-dev/components";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import CodeEditor from "../components/CodeEditor.vue";
 
 interface RuleSummary {
   code: string;
@@ -68,7 +69,7 @@ const draft = ref<Draft>(emptyDraft());
 const snapshot = ref(JSON.stringify(emptyDraft()));
 const dirty = computed(() => JSON.stringify(draft.value) !== snapshot.value);
 const saving = ref(false);
-const editorRef = ref<HTMLTextAreaElement>();
+const editorRef = ref<InstanceType<typeof CodeEditor>>();
 let renderTimer: ReturnType<typeof setTimeout> | undefined;
 let renderSeq = 0;
 
@@ -261,29 +262,9 @@ function revertDraft() {
 }
 
 function insertPlaceholder(name: string) {
-  const el = editorRef.value;
   const text = `{{${name}}}`;
-  if (!el) {
-    draft.value.html += text;
-    return;
-  }
-  const { selectionStart, selectionEnd, value } = el;
-  draft.value.html = value.slice(0, selectionStart) + text + value.slice(selectionEnd);
-  requestAnimationFrame(() => {
-    el.focus();
-    el.selectionStart = el.selectionEnd = selectionStart + text.length;
-  });
-}
-
-function onEditorKeydown(event: KeyboardEvent) {
-  if (event.key !== "Tab") return;
-  event.preventDefault();
-  const el = event.target as HTMLTextAreaElement;
-  const { selectionStart, selectionEnd, value } = el;
-  draft.value.html = value.slice(0, selectionStart) + "  " + value.slice(selectionEnd);
-  requestAnimationFrame(() => {
-    el.selectionStart = el.selectionEnd = selectionStart + 2;
-  });
+  if (editorRef.value) editorRef.value.insert(text);
+  else draft.value.html += text;
 }
 
 async function save() {
@@ -484,22 +465,15 @@ onBeforeUnmount(() => {
               </button>
             </div>
           </div>
-          <label class="ep-field ep-field--editor">
+          <div class="ep-field ep-field--editor">
             <span>
               HTML
               <a class="ep-link" href="javascript:void(0)" @click="useBuiltinTemplate">
                 以內建模板為起點
               </a>
             </span>
-            <textarea
-              ref="editorRef"
-              v-model="draft.html"
-              class="ep-code"
-              spellcheck="false"
-              placeholder="<!DOCTYPE html> ..."
-              @keydown="onEditorKeydown"
-            />
-          </label>
+            <CodeEditor ref="editorRef" v-model="draft.html" />
+          </div>
         </template>
         <p v-else class="ep-hint">內建樣式模式只需填寫上方文字，版面由插件提供。</p>
 
@@ -626,14 +600,6 @@ onBeforeUnmount(() => {
 }
 .ep-field--editor {
   flex: 1;
-}
-.ep-code {
-  min-height: 420px;
-  flex: 1;
-  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  white-space: pre;
-  tab-size: 2;
-  resize: vertical;
 }
 .ep-chips {
   display: flex;
