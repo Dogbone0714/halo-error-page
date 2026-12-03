@@ -12,5 +12,5 @@ metadata:
     rbac.authorization.halo.run/display-name: "預覽錯誤頁面"
 rules:
   - apiGroups: [ "console.api.errorpage.dogbone0714.github.io" ]
-    resources: [ "previews" ]
-    verbs: [ "get", "list" ]
+    resources: [ "previews", "previews/render" ]
+    verbs: [ "get", "list", "create" ]

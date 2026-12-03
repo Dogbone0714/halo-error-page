@@ -18,6 +18,7 @@
 - 優先於主題：插件在 Halo 安全過濾鏈之前攔截錯誤，主題的 `error/404.html` 等模板不會被使用
 - 沒有設定規則的錯誤碼可選擇「使用內建頁面」或「交給主題處理」
 - **後台預覽**：在插件詳情頁的「預覽」分頁即時查看任一錯誤碼實際會顯示的頁面，支援桌面／手機寬度切換
+- **即時編輯 HTML**：在預覽分頁直接編輯錯誤頁面，右側即時更新，存回設定中的規則
 - 只對瀏覽器的 HTML 頁面請求生效，不影響 `/apis/`、後台 `/console`、使用者中心 `/uc` 等（可自訂排除路徑）
 
 ## 安裝
@@ -54,11 +55,24 @@ Halo 後台 → 插件 → 自訂錯誤頁面 → **預覽** 分頁：
 - 可切換桌面／手機寬度，或「在新分頁開啟」看完整頁面
 - 預覽使用**已儲存**的設定，修改設定後請先儲存再按「重新整理」
 
+#### 即時編輯 HTML
+
+在預覽分頁按「**編輯 HTML**」：
+
+- 左邊編輯、右邊即時預覽（停止輸入約 0.3 秒後更新）
+- 「儲存到規則」可選精確代碼、`4xx`/`5xx`、`default`，或現有規則；沒有的規則會新增
+- 可切換「自訂 HTML」或「內建樣式」模式，並編輯網頁標題、主標題、說明訊息
+- 點變數標籤即可插入 `{{status}}` 等變數；「以內建模板為起點」可載入內建頁面原始碼再修改
+- 編輯器支援 Tab 縮排；`Ctrl+S`／`⌘+S` 儲存；未儲存就離開會提醒
+- 預覽中的腳本在隔離的 iframe 執行，無法存取後台登入資訊
+
 預覽 API（需要「插件管理」權限）：
 
 ```
 GET /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews          # 規則摘要
 GET /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews/{code}   # 預覽 HTML，可加 ?path=/xxx
+POST /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews/{code}/render
+     # 以草稿產生 HTML，body：{"mode":"html","title":"","heading":"","message":"","html":"...","path":"/x"}
 ```
 
 ### 自訂 HTML 可用變數
@@ -77,8 +91,10 @@ GET /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews/{code}  
 | `{{details}}` | 錯誤詳細資訊（需開啟「顯示錯誤詳細資訊」） |
 | `{{timestamp}}` | 發生時間 |
 | `{{requestId}}` | 請求 ID |
+| `{{homeButton}}` | 「返回首頁」按鈕 HTML（依設定，未經跳脫） |
+| `{{detailsBlock}}` | 錯誤詳細資訊區塊 HTML（依設定，未經跳脫） |
 
-所有變數值都已做 HTML 跳脫。
+除 `{{homeButton}}`、`{{detailsBlock}}` 外，所有變數值都已做 HTML 跳脫。
 
 範例：
 

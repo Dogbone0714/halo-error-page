@@ -82,4 +82,40 @@ class PreviewEndpointTest {
             .jsonPath("$.rules[0].code").isEqualTo("404")
             .jsonPath("$.rules[0].mode").isEqualTo("builtin");
     }
+
+    @Test
+    void rendersUnsavedDraftHtml() throws Exception {
+        client("{\"primaryColor\":\"#123456\"}", "{}")
+            .post().uri(PreviewEndpoint.BASE_PATH + "/404/render")
+            .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+            .bodyValue(Map.of("mode", "html", "heading", "<b>草稿</b>", "path", "x",
+                "html", "{{heading}}|{{status}}|{{path}}|{{primaryColor}}|{{homeButton}}"))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).value(body -> org.assertj.core.api.Assertions
+                .assertThat(body).startsWith("&lt;b&gt;草稿&lt;/b&gt;|404|/x|#123456|<a "));
+    }
+
+    @Test
+    void draftInBuiltinModeOverridesTexts() throws Exception {
+        client("{}", "{}")
+            .post().uri(PreviewEndpoint.BASE_PATH + "/500/render")
+            .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+            .bodyValue(Map.of("mode", "builtin", "heading", "修理中"))
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).value(body -> org.assertj.core.api.Assertions
+                .assertThat(body).contains("修理中", "500"));
+    }
+
+    @Test
+    void summaryIncludesBuiltinTemplateAndRuleContent() throws Exception {
+        client("{}", "{\"rules\":[{\"code\":\"404\",\"mode\":\"html\",\"html\":\"<p/>\"}]}")
+            .get().uri(PreviewEndpoint.BASE_PATH)
+            .exchange()
+            .expectBody()
+            .jsonPath("$.builtinTemplate").value(v -> org.assertj.core.api.Assertions
+                .assertThat((String) v).contains("{{heading}}"))
+            .jsonPath("$.rules[0].html").isEqualTo("<p/>");
+    }
 }

@@ -113,4 +113,4 @@ spec:
               label: 自訂 HTML
               language: html
               height: 300px
-              help: "僅在「完全自訂 HTML」模式使用。可用變數：{{status}} {{reason}} {{title}} {{heading}} {{message}} {{path}} {{siteTitle}} {{homeUrl}} {{primaryColor}} {{details}} {{timestamp}} {{requestId}}"
+              help: "僅在「完全自訂 HTML」模式使用。可用變數：{{status}} {{reason}} {{title}} {{heading}} {{message}} {{path}} {{siteTitle}} {{homeUrl}} {{primaryColor}} {{details}} {{timestamp}} {{requestId}} {{homeButton}} {{detailsBlock}}。也可以在「預覽」分頁即時編輯。"

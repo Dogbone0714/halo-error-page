@@ -101,6 +101,18 @@ public class ErrorPageRenderer {
         });
     }
 
+    /**
+     * 後台即時編輯：以尚未儲存的草稿規則產生頁面，其餘（主色、網站標題等）沿用已儲存的設定。
+     */
+    public Mono<String> renderDraft(ErrorPageRule draft, HttpStatusCode status, String path) {
+        return loadConfig().zipWith(siteTitle()).map(tuple -> {
+            var config = tuple.getT1();
+            Throwable sample = config.showDetails()
+                ? new IllegalStateException("這是預覽用的範例錯誤訊息") : null;
+            return build(config, draft, status, path, tuple.getT2(), "preview", sample);
+        });
+    }
+
     private static String themeNotice(HttpStatusCode status, ErrorPageConfig config) {
         return """
             <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">
@@ -180,13 +192,13 @@ public class ErrorPageRenderer {
         values.put("timestamp", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         values.put("requestId", escapeHtml(requestId));
 
-        if (rule != null && rule.isCustomHtml()) {
-            return PlaceholderTemplate.render(rule.html(), values);
-        }
         values.put("detailsBlock", details.isEmpty() ? ""
             : "<pre class=\"details\">" + escapeHtml(details) + "</pre>");
         values.put("homeButton", config.showHomeButton()
             ? "<a class=\"btn btn-primary\" href=\"/\">返回首頁</a>" : "");
+        if (rule != null && rule.isCustomHtml()) {
+            return PlaceholderTemplate.render(rule.html(), values);
+        }
         return PlaceholderTemplate.render(BUILTIN_TEMPLATE, values);
     }
 
