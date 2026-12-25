@@ -5,8 +5,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -20,7 +20,7 @@ class PreviewEndpointTest {
     private WebTestClient client(String basic, String pages) throws Exception {
         var mapper = new ObjectMapper();
         var fetcher = mock(ReactiveSettingFetcher.class);
-        when(fetcher.getValues()).thenReturn(Mono.just(Map.<String, JsonNode>of(
+        when(fetcher.getSettingValues()).thenReturn(Mono.just(Map.<String, JsonNode>of(
             "basic", mapper.readTree(basic), "pages", mapper.readTree(pages))));
         var extensionClient = mock(ReactiveExtensionClient.class);
         var system = new ConfigMap();
