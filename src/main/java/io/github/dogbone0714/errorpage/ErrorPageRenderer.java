@@ -2,7 +2,6 @@ package io.github.dogbone0714.errorpage;
 
 import static io.github.dogbone0714.errorpage.PlaceholderTemplate.escapeHtml;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -23,6 +22,8 @@ import reactor.core.publisher.Mono;
 import run.halo.app.extension.ConfigMap;
 import run.halo.app.extension.ReactiveExtensionClient;
 import run.halo.app.plugin.ReactiveSettingFetcher;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 依設定產生錯誤頁面的 HTML。
@@ -32,7 +33,7 @@ public class ErrorPageRenderer {
 
     private static final Logger log = LoggerFactory.getLogger(ErrorPageRenderer.class);
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     static final String BUILTIN_TEMPLATE = loadBuiltinTemplate();
 
@@ -137,7 +138,7 @@ public class ErrorPageRenderer {
     }
 
     Mono<ErrorPageConfig> loadConfig() {
-        return settingFetcher.getValues()
+        return settingFetcher.getSettingValues()
             .map(ErrorPageConfig::from)
             .defaultIfEmpty(ErrorPageConfig.defaults())
             .onErrorResume(e -> {
@@ -151,8 +152,8 @@ public class ErrorPageRenderer {
             .mapNotNull(cm -> cm.getData() == null ? null : cm.getData().get("basic"))
             .map(json -> {
                 try {
-                    return MAPPER.readTree(json).path("title").asText("");
-                } catch (IOException e) {
+                    return MAPPER.readTree(json).path("title").asString("");
+                } catch (JacksonException e) {
                     return "";
                 }
             })

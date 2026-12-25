@@ -19,6 +19,7 @@
 - 沒有設定規則的錯誤碼可選擇「使用內建頁面」或「交給主題處理」
 - **後台預覽**：在插件詳情頁的「預覽」分頁即時查看任一錯誤碼實際會顯示的頁面，支援桌面／手機寬度切換
 - **即時編輯 HTML**：在預覽分頁直接編輯錯誤頁面，右側即時更新，存回設定中的規則
+- **MCP 工具**：搭配官方 [MCP Server 插件](https://github.com/halo-dev/plugin-mcp-server)，讓 Claude 等 AI 讀取、預覽與修改錯誤頁面
 - 只對瀏覽器的 HTML 頁面請求生效，不影響 `/apis/`、後台 `/console`、使用者中心 `/uc` 等（可自訂排除路徑）
 
 ## 安裝
@@ -27,7 +28,10 @@
 2. Halo 後台 → 插件 → 安裝 → 上傳 jar
 3. 啟用插件後，在插件的「設定」頁籤調整錯誤頁面
 
-需求：Halo **2.20.0** 以上。
+需求：Halo **2.26.0** 以上。MCP 工具另需官方 MCP Server 插件 1.3.0 以上，未安裝不影響其他功能。
+
+> 1.3.0 以前的版本在 Halo 2.23 以上會在顯示錯誤頁面時丟出 `NoSuchMethodError`，使該請求一直沒有回應，請更新到 1.4.0。
+> Halo 2.20～2.22 請繼續使用 1.3.0。
 
 ## 設定說明
 
@@ -111,6 +115,21 @@ POST /apis/console.api.errorpage.dogbone0714.github.io/v1alpha1/previews/{code}/
 </body>
 </html>
 ```
+
+## MCP 工具
+
+安裝並啟用官方 [MCP Server 插件](https://github.com/halo-dev/plugin-mcp-server)後，本插件會自動提供以下工具：
+
+| 工具 | 用途 | 類型 |
+| --- | --- | --- |
+| `custom-error-page__get_config` | 讀取基本設定與所有規則 | 唯讀 |
+| `custom-error-page__preview_page` | 產生錯誤頁面 HTML，可帶入未儲存的草稿 | 唯讀 |
+| `custom-error-page__set_rule` | 新增或更新規則 | 寫入 |
+| `custom-error-page__delete_rule` | 刪除規則 | 寫入 |
+| `custom-error-page__update_settings` | 更新總開關、主色、排除路徑等 | 寫入 |
+
+新工具**不會**自動加入既有的存取金鑰：請到 Halo 後台的「MCP 服務」編輯金鑰，勾選「自訂錯誤頁面」下的工具並儲存。
+寫入會立即對訪客生效，且 `set_rule` 可在網站上放入任意 HTML（含腳本），請只授權給信任的用戶端。
 
 ## 開發
 

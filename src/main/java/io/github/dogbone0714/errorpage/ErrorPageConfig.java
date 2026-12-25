@@ -1,6 +1,5 @@
 package io.github.dogbone0714.errorpage;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -8,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.http.HttpStatusCode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 插件設定。
@@ -46,7 +46,7 @@ public record ErrorPageConfig(boolean enabled, String fallbackMode, String prima
         boolean details = bool(basic, "showDetails", d.showDetails());
         List<String> excludes = d.excludePaths();
         if (basic != null && basic.hasNonNull("excludePaths")) {
-            excludes = Arrays.stream(basic.get("excludePaths").asText("").split("\\R"))
+            excludes = Arrays.stream(basic.get("excludePaths").asString("").split("\\R"))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
@@ -97,10 +97,11 @@ public record ErrorPageConfig(boolean enabled, String fallbackMode, String prima
     }
 
     static String sanitizeColor(String color, String fallback) {
-        if (color != null && color.matches("^#?[0-9a-zA-Z(),.%\\s]{1,40}$")) {
-            return color.trim();
-        }
-        return fallback;
+        return isValidColor(color) ? color.trim() : fallback;
+    }
+
+    public static boolean isValidColor(String color) {
+        return color != null && color.matches("^#?[0-9a-zA-Z(),.%\\s]{1,40}$");
     }
 
     private static boolean bool(JsonNode node, String field, boolean def) {
@@ -111,13 +112,13 @@ public record ErrorPageConfig(boolean enabled, String fallbackMode, String prima
         if (v.isBoolean()) {
             return v.booleanValue();
         }
-        return Boolean.parseBoolean(v.asText());
+        return Boolean.parseBoolean(v.asString());
     }
 
     private static String text(JsonNode node, String field, String def) {
         if (node == null || !node.hasNonNull(field)) {
             return def;
         }
-        return node.get(field).asText(def);
+        return node.get(field).asString(def);
     }
 }

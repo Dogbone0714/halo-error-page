@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class ErrorPageWebFilterTest {
     @BeforeEach
     void setUp() {
         var fetcher = mock(ReactiveSettingFetcher.class);
-        when(fetcher.getValues()).thenReturn(Mono.just(Map.<String, JsonNode>of()));
+        when(fetcher.getSettingValues()).thenReturn(Mono.just(Map.<String, JsonNode>of()));
         var client = mock(ReactiveExtensionClient.class);
         var system = new ConfigMap();
         system.putDataItem("basic", "{\"title\":\"Demo Blog\"}");
